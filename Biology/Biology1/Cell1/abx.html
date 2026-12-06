@@ -1,0 +1,2254 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Advanced Audio Quiz - भारत पर मुस्लिम आक्रमण</title>
+    <meta name="theme-color" content="#4f46e5">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <style>
+        /* =========================================
+           CSS STYLES (Mobile Optimized & Fixed Layout)
+           ========================================= */
+        :root {
+            --bg-primary: #f8fafc; --bg-card: #ffffff; --border-color: #e2e8f0;
+            --text-primary: #1e293b; --text-secondary: #64748b;
+            --primary: #4f46e5; --primary-hover: #4338ca; --success: #10b981;
+            --error: #ef4444; --warning: #f59e0b; --accent: #06b6d4;
+            --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --transition-speed: 0.2s; --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .dark-theme {
+            --bg-primary: #0f172a; 
+            --bg-card: #1e293b; 
+            --border-color: #334155;
+            --text-primary: #f1f5f9;  
+            --text-secondary: #94a3b8; 
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            background-color: var(--bg-primary); color: var(--text-primary);
+            font-family: var(--font-family); overflow-x: hidden; min-height: 100vh;
+            display: flex; justify-content: center; align-items: flex-start;
+            padding-bottom: 30px; 
+        }
+
+        .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+
+        /* Startup & Overlay Screens */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(15, 23, 42, 0.85); display: flex; justify-content: center; align-items: center;
+            z-index: 9999; backdrop-filter: blur(5px);
+        }
+        .modal-card {
+            background-color: var(--bg-card); border-radius: 20px; padding: 30px 20px;
+            text-align: center; width: 95%; max-width: 450px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+            max-height: 90vh; overflow-y: auto;
+        }
+
+        /* Upload Drop Zone */
+        .drop-zone {
+            border: 2px dashed var(--primary); border-radius: 12px; padding: 25px 15px;
+            text-align: center; background: rgba(79, 70, 229, 0.05); cursor: pointer;
+            transition: all 0.3s; margin: 15px 0;
+        }
+        .drop-zone input[type="file"] { display: none; }
+        .upload-icon { font-size: 2.5rem; margin-bottom: 10px; display: block; }
+        .upload-hint { font-size: 0.8rem; color: var(--error); margin-top: 10px; font-weight: bold; }
+
+        /* App Container */
+        .app-container { width: 100%; max-width: 600px; padding: 10px; display: flex; flex-direction: column; gap: 12px; margin-top: 10px;}
+
+        /* Header */
+        .app-header {
+            background: linear-gradient(135deg, var(--primary), var(--accent)); color: #ffffff;
+            border-radius: 16px; padding: 15px; box-shadow: var(--shadow);
+        }
+        .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .app-title { font-size: 1.15rem; font-weight: 800; line-height: 1.2; }
+        .header-controls { display: flex; gap: 6px; }
+        .icon-btn { background: rgba(255,255,255,0.2); border: none; border-radius: 50%; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; font-size: 1rem; color: white; cursor: pointer; }
+        
+        .stats-bar { display: flex; justify-content: space-between; background: rgba(0,0,0,0.2); border-radius: 10px; padding: 8px 12px; }
+        .stat-item { display: flex; flex-direction: column; align-items: center; }
+        .stat-label { font-size: 0.7rem; opacity: 0.9; }
+        .stat-value { font-weight: bold; font-size: 0.9rem; }
+        .progress-bar-container { background: rgba(255,255,255,0.3); border-radius: 8px; height: 6px; margin-top: 10px; overflow: hidden; }
+        .progress-bar-fill { background: #ffffff; height: 100%; width: 0%; transition: width 0.3s; }
+
+        /* Quiz Card */
+        .card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; padding: 15px; box-shadow: var(--shadow); }
+        .badge { background: rgba(79, 70, 229, 0.1); color: var(--primary); padding: 4px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: bold; display: inline-block; margin-bottom: 10px; }
+        .question-text { font-size: 1.1rem; line-height: 1.5; font-weight: 700; margin-bottom: 12px; }
+
+        /* Options Show/Hide Controls */
+        .options-visibility-bar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+        .vis-toggle-btn {
+            flex: 1;
+            min-width: 135px;
+            padding: 9px 10px;
+            border-radius: 10px;
+            border: 2px solid var(--border-color);
+            background: transparent;
+            color: var(--text-primary);
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            transition: all 0.2s ease;
+        }
+        .vis-toggle-btn.active {
+            border-color: var(--success);
+            background: rgba(16, 185, 129, 0.12);
+            color: var(--success);
+        }
+        .vis-toggle-btn.off {
+            border-color: var(--error);
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--error);
+        }
+        .options-hidden-notice {
+            text-align: center;
+            padding: 14px;
+            margin-bottom: 14px;
+            border-radius: 12px;
+            border: 1px dashed var(--border-color);
+            color: var(--text-secondary);
+            font-size: 0.88rem;
+            font-weight: 600;
+            background: rgba(100, 116, 139, 0.06);
+        }
+
+        /* Show Answer Button & Display Box */
+        .show-answer-container {
+            margin-bottom: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .show-answer-btn {
+            width: 100%;
+            padding: 11px 14px;
+            border-radius: 10px;
+            border: 2px solid var(--primary);
+            background: rgba(79, 70, 229, 0.08);
+            color: var(--primary);
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+        .show-answer-btn.revealed {
+            border-color: var(--success);
+            background: rgba(16, 185, 129, 0.12);
+            color: var(--success);
+        }
+        .answer-display-box {
+            padding: 12px 14px;
+            border-radius: 12px;
+            border: 2px solid var(--success);
+            background: rgba(16, 185, 129, 0.12);
+            color: var(--success);
+            font-size: 0.98rem;
+            font-weight: 700;
+            line-height: 1.45;
+            text-align: left;
+        }
+
+        /* Options */
+        .options-grid { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+        .option-btn {
+            background: transparent; border: 2px solid var(--border-color); border-radius: 12px; padding: 14px 12px;
+            text-align: left; font-size: 0.95rem; color: var(--text-primary); cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+        }
+        .option-btn.correct { border-color: var(--success); background: rgba(16, 185, 129, 0.1); color: var(--success); font-weight: bold; }
+        .option-btn.wrong { border-color: var(--error); background: rgba(239, 68, 68, 0.1); color: var(--error); }
+        
+        /* Audio Controls */
+        .audio-controls-panel { border-top: 1px solid var(--border-color); padding-top: 15px; margin-bottom: 15px; display: flex; flex-direction: column; gap: 12px; }
+        .master-audio-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+        .toggles-group { display: flex; gap: 12px; align-items: center; justify-content: flex-end; flex: 1; }
+        
+        /* Earphone Status & Reconnect Bar */
+        .earphone-control-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: rgba(79, 70, 229, 0.08);
+            border: 1px solid rgba(79, 70, 229, 0.25);
+            border-radius: 10px;
+            padding: 8px 10px;
+        }
+        .earphone-status-text {
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: var(--primary);
+            line-height: 1.3;
+        }
+        .earphone-status-text.active {
+            color: var(--success);
+        }
+        .earphone-lock-btn {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .earphone-lock-btn.active {
+            background: var(--success);
+        }
+
+        /* Button Strict Dimensions - Zero Jitter */
+        .btn-audio-play { 
+            background: var(--primary) !important; 
+            color: white !important; 
+            border: none !important; 
+            border-radius: 50% !important; 
+            width: 50px !important; 
+            height: 50px !important; 
+            min-width: 50px !important;
+            min-height: 50px !important;
+            display: flex !important; 
+            align-items: center !important; 
+            justify-content: center !important; 
+            font-size: 1.3rem !important; 
+            box-shadow: 0 4px 10px rgba(79, 70, 229, 0.3) !important; 
+            flex-shrink: 0 !important; 
+            padding: 0 !important;
+            margin: 0 !important;
+            transition: none !important;
+            cursor: pointer;
+        }
+        
+        /* Switches */
+        .switch-container { display: flex; align-items: center; gap: 6px; }
+        .switch { position: relative; display: inline-block; width: 44px; height: 24px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: var(--border-color); transition: .4s; border-radius: 34px; }
+        .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--primary); }
+        input:checked + .slider:before { transform: translateX(20px); }
+        .toggle-label { font-size: 0.8rem; font-weight: bold; }
+
+        .speed-control-row { display: flex; flex-direction: column; gap: 5px; }
+        .speed-label { display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: bold; color: var(--text-secondary); }
+        .slider-input { width: 100%; height: 6px; border-radius: 5px; background: var(--border-color); outline: none; -webkit-appearance: none; }
+        .slider-input::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--primary); cursor: pointer; }
+
+        /* Buttons */
+        .btn { border: none; border-radius: 10px; padding: 10px 15px; font-weight: 700; cursor: pointer; font-size: 0.9rem; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-secondary { background: var(--border-color); color: var(--text-primary); }
+        .navigation-controls { display: flex; justify-content: space-between; gap: 8px; }
+        .navigation-controls .btn { flex: 1; padding: 12px 0; }
+
+        /* Panel & Result */
+        .hidden { display: none !important; }
+        .question-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; max-height: 50vh; overflow-y: auto; margin-top: 15px; }
+        .grid-cell { aspect-ratio: 1; border: 2px solid var(--border-color); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.85rem; color: var(--text-secondary); }
+        .grid-cell.current { border-color: var(--primary); background: rgba(79, 70, 229, 0.1); color: var(--primary); }
+        .grid-cell.correct { background: var(--success); border-color: var(--success); color: white; }
+        .grid-cell.wrong { background: var(--error); border-color: var(--error); color: white; }
+        .result-card h2 { color: var(--primary); margin-bottom: 10px; }
+        .analytics-metric { background: rgba(0,0,0,0.03); border-radius: 12px; padding: 10px; text-align: center; margin-bottom: 10px; }
+    </style>
+</head>
+<body class="light-theme">
+    <div id="sr-announcer" class="sr-only" aria-live="assertive"></div>
+
+    <div id="audio-setup-screen" class="modal-overlay" role="dialog">
+        <div class="modal-card">
+            <h2 style="color: var(--primary); margin-bottom: 10px;">क्विज़ सेटअप</h2>
+            <p style="font-size: 0.9rem; color: var(--text-secondary);">अपनी सभी ऑडियो फाइल्स को यहाँ अपलोड करें।</p>
+            
+            <div id="drop-zone" class="drop-zone">
+                <span class="upload-icon">📁</span>
+                <p style="font-weight: bold; color: var(--text-primary);">फाइल्स सिलेक्ट करने के लिए क्लिक करें</p>
+                <p class="upload-hint">मोबाइल टिप: किसी एक फाइल पर देर तक दबाएं (Long Press) और फिर "Select All" (सब चुनें) पर क्लिक करें।</p>
+                <input type="file" id="audio-file-input" multiple accept="audio/*">
+            </div>
+            
+            <div id="upload-status" style="margin-bottom: 15px; font-weight: bold;">0 ऑडियो फाइल्स लोड हुईं</div>
+            
+            <div style="display: flex; gap: 10px; justify-content: center; flex-direction: column;">
+                <button id="start-setup-btn" class="btn btn-primary" style="padding: 15px; font-size: 1.05rem;" disabled>▶ क्विज़ शुरू करें</button>
+                <button id="skip-setup-btn" class="btn btn-secondary">बिना ऑडियो के आगे बढ़ें</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="resume-modal" class="modal-overlay hidden" role="dialog">
+        <div class="modal-card">
+            <h2 style="margin-bottom: 10px;">पिछली प्रगति मिली!</h2>
+            <p style="margin-bottom: 20px; font-size: 0.9rem;">क्या आप अपनी अधूरी प्रश्नोत्तरी जारी रखना चाहते हैं?</p>
+            <div style="display: flex; gap: 10px;">
+                <button id="resume-yes-btn" class="btn btn-primary" style="flex: 1;">हाँ</button>
+                <button id="resume-no-btn" class="btn btn-secondary" style="flex: 1;">नया शुरू करें</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="app-wrapper" class="app-container hidden">
+        <header class="app-header">
+            <div class="header-top">
+                <h1 class="app-title">भारत पर मुस्लिम आक्रमण</h1>
+                <div class="header-controls">
+                    <button id="theme-toggle" class="icon-btn">🌓</button>
+                    <button id="nav-panel-toggle" class="icon-btn">☰</button>
+                </div>
+            </div>
+            <div class="stats-bar">
+                <div class="stat-item"><span class="stat-label">प्रगति</span><span id="progress-text" class="stat-value">0/131</span></div>
+                <div class="stat-item"><span class="stat-label">समय</span><span id="elapsed-timer" class="stat-value">00:00</span></div>
+                <div class="stat-item"><span class="stat-label">अंक</span><span id="score-text" class="stat-value">0</span></div>
+            </div>
+            <div class="progress-bar-container"><div id="animated-progress-bar" class="progress-bar-fill"></div></div>
+        </header>
+
+        <main class="main-content">
+            <section id="quiz-section" class="card">
+                <div class="question-container">
+                    <span id="question-number-badge" class="badge">प्रश्न 1</span>
+                    <h2 id="question-text" class="question-text">प्रश्न लोड हो रहा है...</h2>
+                </div>
+
+                <!-- Options Show / Hide Control Buttons -->
+                <div class="options-visibility-bar">
+                    <button id="toggle-current-options-btn" class="vis-toggle-btn active" type="button">👁️ यह प्रश्न: Show</button>
+                    <button id="toggle-all-options-btn" class="vis-toggle-btn active" type="button">🌐 सभी प्रश्न: Show</button>
+                </div>
+
+                <div id="options-hidden-notice" class="options-hidden-notice hidden">
+                    🙈 इस प्रश्न के विकल्प छिपे हुए हैं
+                </div>
+
+                <div id="options-grid" class="options-grid"></div>
+
+                <!-- Show Answer Feature -->
+                <div class="show-answer-container">
+                    <button id="show-answer-btn" class="show-answer-btn" type="button">💡 उत्तर दिखाएं</button>
+                    <div id="answer-display-box" class="answer-display-box hidden"></div>
+                </div>
+
+                <div class="audio-controls-panel">
+                    <!-- Earphone Focus Lock & Status Bar -->
+                    <div class="earphone-control-box">
+                        <span class="earphone-status-text" id="earphone-status-text">
+                            🎧 इयरफ़ोन बटन: 1st = उत्तर | 2nd = अगला प्रश्न
+                        </span>
+                        <button type="button" id="earphone-lock-btn" class="earphone-lock-btn">
+                            🔗 कनेक्ट करें
+                        </button>
+                    </div>
+
+                    <div class="master-audio-row">
+                        <button id="master-play-btn" class="btn-audio-play">▶</button>
+                        
+                        <div class="toggles-group">
+                            <div class="switch-container">
+                                <label class="switch"><input type="checkbox" id="auto-read-switch"><span class="slider round"></span></label>
+                                <span class="toggle-label">ऑटो-रीड</span>
+                            </div>
+                            <div class="switch-container">
+                                <label class="switch"><input type="checkbox" id="read-options-switch"><span class="slider round"></span></label>
+                                <span class="toggle-label">विकल्प पढ़ें</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="speed-control-row">
+                        <label class="speed-label">प्लेबैक गति: <span id="speed-val">1.0x</span></label>
+                        <input type="range" id="speed-slider" class="slider-input" min="0.5" max="2.0" step="0.1" value="1.0">
+                    </div>
+                </div>
+
+                <div class="navigation-controls">
+                    <button id="prev-btn" class="btn btn-secondary">⏮ पिछला</button>
+                    <button id="next-btn" class="btn btn-secondary">अगला ⏭</button>
+                </div>
+            </section>
+
+            <aside id="navigation-panel" class="card hidden" style="margin-top: 15px;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <h3>सभी प्रश्न</h3><button id="close-panel-btn" style="background:none;border:none;font-size:1.5rem;color:var(--text-primary);">×</button>
+                </div>
+                <div id="question-grid" class="question-grid"></div>
+            </aside>
+
+            <section id="result-section" class="card hidden" style="text-align: center;">
+                <h2>परिणाम</h2>
+                <div id="performance-banner" style="font-size: 1.2rem; font-weight: bold; color: var(--primary); margin: 15px 0;">---</div>
+                <div class="analytics-metric">कुल प्रश्न: <strong id="res-total">0</strong></div>
+                <div class="analytics-metric" style="color:var(--success)">सही: <strong id="res-correct">0</strong></div>
+                <div class="analytics-metric" style="color:var(--error)">गलत: <strong id="res-wrong">0</strong></div>
+                <button id="restart-quiz-btn" class="btn btn-primary" style="width:100%; margin-top: 15px;">पुनः प्रयास करें</button>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        // ============================================================================
+        // UPLOAD & MEMORY MANAGER
+        // ============================================================================
+        let uploadedAudioBlobs = {}; 
+
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('audio-file-input');
+        const uploadStatus = document.getElementById('upload-status');
+        const startSetupBtn = document.getElementById('start-setup-btn');
+        const skipSetupBtn = document.getElementById('skip-setup-btn');
+        const setupScreen = document.getElementById('audio-setup-screen');
+        const appWrapper = document.getElementById('app-wrapper');
+
+        dropZone.addEventListener('click', () => fileInput.click());
+        dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+        dropZone.addEventListener('drop', (e) => { e.preventDefault(); dropZone.classList.remove('dragover'); handleFiles(e.dataTransfer.files); });
+        
+        fileInput.addEventListener('change', (e) => handleFiles(e.target.files));
+
+        function handleFiles(files) {
+            let count = 0;
+            Array.from(files).forEach(file => {
+                if(file.type.startsWith('audio/') || file.name.toLowerCase().endsWith('.mp3')) {
+                    uploadedAudioBlobs[file.name] = URL.createObjectURL(file);
+                    count++;
+                }
+            });
+            
+            const total = Object.keys(uploadedAudioBlobs).length;
+            uploadStatus.innerHTML = `<span style="color:var(--success);">${total} फाइलें लोड हो गईं ✅</span>`;
+            
+            if(total > 0) {
+                startSetupBtn.disabled = false;
+                startSetupBtn.innerText = `▶ शुरू करें (${total} फाइल्स)`;
+            }
+        }
+
+        startSetupBtn.addEventListener('click', launchApp);
+        skipSetupBtn.addEventListener('click', launchApp);
+
+        function launchApp() {
+            audioManager.unlockAudio(); 
+            setupScreen.classList.add('hidden');
+            
+            initSettings(); 
+            
+            if (localStorage.getItem('quiz_upload_progress')) {
+                elements.resumeModal.classList.remove('hidden');
+            } else {
+                appWrapper.classList.remove('hidden');
+                bootQuiz();
+            }
+        }
+
+        // ============================================================================
+        // QUIZ DATA PLACEHOLDER
+        // ============================================================================
+        const originalDataRaw = [
+  {
+    id: 1,
+    question: "ऊपर के दाँत व निचले होंठ के स्पर्श से उच्चारित ध्वनियाँ किस उच्चारण स्थान की श्रेणी में आती हैं?",
+    options: [
+      { text: "दन्त्य", correct: false },
+      { text: "दन्त्योष्ठ्य", correct: true },
+      { text: "ओष्ठ्य", correct: false },
+      { text: "वर्त्स्य", correct: false }
+    ]
+  },
+  {
+    id: 2,
+    question: "सघोष वर्णों के उच्चारण में स्वरतंत्रियों की स्थिति कैसी होती है?",
+    options: [
+      { text: "स्वरतंत्रियों में वायु रुक जाती है", correct: false },
+      { text: "स्वरतंत्रियों में आंशिक कम्पन होता है", correct: false },
+      { text: "स्वरतंत्रियों में कम्पन नहीं होता", correct: false },
+      { text: "स्वरतंत्रियों में कम्पन होता है", correct: true }
+    ]
+  },
+  {
+    id: 3,
+    question: "मूर्धन्य वर्णों का सहायक संस्कृत सूत्र क्या है?",
+    options: [
+      { text: "ऋटुरषाणां मूर्धा", correct: true },
+      { text: "लृटुरषाणां मूर्धा", correct: false },
+      { text: "ऋटुलसानां मूर्धा", correct: false },
+      { text: "ऋटुयशानां मूर्धा", correct: false }
+    ]
+  },
+  {
+    id: 4,
+    question: "'अल्पप्राण' शब्द में 'अल्प' का अर्थ क्या है?",
+    options: [
+      { text: "धीमा", correct: false },
+      { text: "सूक्ष्म", correct: false },
+      { text: "कम", correct: true },
+      { text: "शून्य", correct: false }
+    ]
+  },
+  {
+    id: 5,
+    question: "कौवे (काक) के पास से उच्चारित नुक्ता युक्त ध्वनियाँ किस उच्चारण स्थान की श्रेणी में आती हैं?",
+    options: [
+      { text: "तालव्य", correct: false },
+      { text: "अलिजिह्वीय", correct: true },
+      { text: "स्वरयंत्रमुखी", correct: false },
+      { text: "कण्ठ्य", correct: false }
+    ]
+  },
+  {
+    id: 6,
+    question: "वर्गीय व्यंजनों के अतिरिक्त कौन-से तीन ऊष्म व्यंजन अघोष वर्णों की श्रेणी में आते हैं?",
+    options: [
+      { text: "श, स, ह", correct: false },
+      { text: "य, र, ल", correct: false },
+      { text: "ष, स, ह", correct: false },
+      { text: "श, ष, स", correct: true }
+    ]
+  },
+  {
+    id: 7,
+    question: "किस उच्चारण स्थान को 'काकल्य' या 'उरस्य' भी कहा जाता है?",
+    options: [
+      { text: "कण्ठ्य", correct: false },
+      { text: "मूर्धन्य", correct: false },
+      { text: "स्वरयंत्रमुखी", correct: true },
+      { text: "अलिजिह्वीय", correct: false }
+    ]
+  },
+  {
+    id: 8,
+    question: "अल्पप्राण वर्णों के अंतर्गत प्रत्येक वर्ग के किन स्थानों के वर्ण आते हैं?",
+    options: [
+      { text: "पहला (1), तीसरा (3) व पाँचवाँ (5) वर्ण (विषम स्थान)", correct: true },
+      { text: "पहला (1), दूसरा (2) व चौथा (4) वर्ण (मिश्रित स्थान)", correct: false },
+      { text: "तीसरा (3), चौथा (4) व पाँचवाँ (5) वर्ण (अंतिम स्थान)", correct: false },
+      { text: "पहला (1), दूसरा (2) व तीसरा (3) वर्ण (प्रारंभिक स्थान)", correct: false }
+    ]
+  },
+  {
+    id: 9,
+    question: "ओष्ठ्य वर्णों का सहायक संस्कृत सूत्र क्या है?",
+    options: [
+      { text: "अकूपध्मानीयानाम् ओष्ठौ", correct: false },
+      { text: "उपूविसर्जनीयानाम् ओष्ठौ", correct: false },
+      { text: "इपूपध्मानीयानाम् ओष्ठौ", correct: false },
+      { text: "उपूपध्मानीयानाम् ओष्ठौ", correct: true }
+    ]
+  },
+  {
+    id: 10,
+    question: "उच्चारण करते समय गले की स्वरतंत्रियों (Vocal Cords) में होने वाले कम्पन के आधार पर वर्गीकरण को क्या कहा जाता है?",
+    options: [
+      { text: "उच्चारण स्थान के आधार पर वर्गीकरण", correct: false },
+      { text: "घोषत्व के आधार पर वर्गीकरण", correct: true },
+      { text: "प्राणत्व के आधार पर वर्गीकरण", correct: false },
+      { text: "प्रयत्न के आधार पर वर्गीकरण", correct: false }
+    ]
+  },
+  {
+    id: 11,
+    question: "महाप्राण वर्णों में कौन-सा उत्क्षिप्त व्यंजन शामिल होता है?",
+    options: [
+      { text: "ढ़", correct: true },
+      { text: "ड", correct: false },
+      { text: "ड़", correct: false },
+      { text: "ढ", correct: false }
+    ]
+  },
+  {
+    id: 12,
+    question: "मुख की छत के पिछले भाग से उच्चारित ध्वनियाँ किस उच्चारण स्थान के अंतर्गत आती हैं?",
+    options: [
+      { text: "वर्त्स्य", correct: false },
+      { text: "मूर्धन्य", correct: false },
+      { text: "तालव्य", correct: true },
+      { text: "कण्ठ्य", correct: false }
+    ]
+  },
+  {
+    id: 13,
+    question: "अघोष वर्णों के उच्चारण में स्वरतंत्रियों की स्थिति कैसी होती है?",
+    options: [
+      { text: "स्वरतंत्रियों में आंशिक कम्पन होता है", correct: false },
+      { text: "स्वरतंत्रियों में कम्पन होता है", correct: false },
+      { text: "स्वरतंत्रियों में वायु रुक जाती है", correct: false },
+      { text: "स्वरतंत्रियों में कम्पन नहीं होता", correct: true }
+    ]
+  },
+  {
+    id: 14,
+    question: "वर्त्स्य व्यंजनों को याद रखने की सहायक ट्रिक क्या है?",
+    options: [
+      { text: "न-ल-र-स", correct: true },
+      { text: "त-न-ल-स", correct: false },
+      { text: "य-र-ल-व", correct: false },
+      { text: "श-ष-स-ह", correct: false }
+    ]
+  },
+  {
+    id: 15,
+    question: "सघोष वर्णों में स्पर्श एवं उत्क्षिप्त के अतिरिक्त कौन-से पाँच व्यंजन शामिल हैं?",
+    options: [
+      { text: "क़, ख़, ग़, ज़, फ़", correct: false },
+      { text: "य, र, ल, व, ह", correct: true },
+      { text: "य, र, ल, व, स", correct: false },
+      { text: "श, ष, स, ह, व", correct: false }
+    ]
+  },
+  {
+    id: 16,
+    question: "किस उच्चारण स्थान को 'कोमल तालव्य' भी कहा जाता है?",
+    options: [
+      { text: "मूर्धन्य", correct: false },
+      { text: "अलिजिह्वीय", correct: false },
+      { text: "तालव्य", correct: false },
+      { text: "कण्ठ्य", correct: true }
+    ]
+  },
+  {
+    id: 17,
+    question: "अल्पप्राण वर्णों के उच्चारण में किस प्रकार की ध्वनि सुनाई नहीं देती?",
+    options: [
+      { text: "'हकार' जैसी ध्वनि", correct: true },
+      { text: "'कम्पन' जैसी ध्वनि", correct: false },
+      { text: "'सकार' जैसी ध्वनि", correct: false },
+      { text: "'नकार' जैसी ध्वनि", correct: false }
+    ]
+  },
+  {
+    id: 18,
+    question: "दन्त्य वर्णों का सहायक संस्कृत सूत्र क्या है?",
+    options: [
+      { text: "लृतुयशानां दन्ताः", correct: false },
+      { text: "ऋतुलसानां दन्ताः", correct: false },
+      { text: "लृतुलसानां दन्ताः", correct: true },
+      { text: "लृतुरषाणां दन्ताः", correct: false }
+    ]
+  },
+  {
+    id: 19,
+    question: "'महाप्राण' शब्द में 'महा' का अर्थ क्या है?",
+    options: [
+      { text: "विशाल", correct: false },
+      { text: "अधिक", correct: true },
+      { text: "दीर्घ", correct: false },
+      { text: "तीव्र", correct: false }
+    ]
+  },
+  {
+    id: 20,
+    question: "'अलिजिह्वीय' श्रेणी के अंतर्गत कौन-से पाँच वर्ण आते हैं?",
+    options: [
+      { text: "क़, ख़, ग़, झ़, फ़", correct: false },
+      { text: "क़, ख़, घ़, ज़, फ़", correct: false },
+      { text: "क, ख, ग, ज, फ", correct: false },
+      { text: "क़, ख़, ग़, ज़, फ़", correct: true }
+    ]
+  },
+  {
+    id: 21,
+    question: "अघोष व्यंजनों की कुल संख्या कितनी होती है?",
+    options: [
+      { text: "11", correct: false },
+      { text: "14", correct: false },
+      { text: "13", correct: true },
+      { text: "15", correct: false }
+    ]
+  },
+  {
+    id: 22,
+    question: "मुख की छत के अगले/खुरदरे भाग से उच्चारित ध्वनियाँ किस उच्चारण स्थान के अंतर्गत आती हैं?",
+    options: [
+      { text: "मूर्धन्य", correct: true },
+      { text: "दन्त्य", correct: false },
+      { text: "तालव्य", correct: false },
+      { text: "वर्त्स्य", correct: false }
+    ]
+  },
+  {
+    id: 23,
+    question: "अल्पप्राण वर्णों में कितने स्वर शामिल होते हैं?",
+    options: [
+      { text: "दीर्घ स्वर", correct: false },
+      { text: "सभी स्वर", correct: true },
+      { text: "मूल स्वर", correct: false },
+      { text: "ह्रस्व स्वर", correct: false }
+    ]
+  },
+  {
+    id: 24,
+    question: "गले की गहराई से उच्चारित ध्वनि को किस उच्चारण स्थान की श्रेणी में रखा जाता है?",
+    options: [
+      { text: "अलिजिह्वीय", correct: false },
+      { text: "तालव्य", correct: false },
+      { text: "कण्ठ्य", correct: false },
+      { text: "स्वरयंत्रमुखी", correct: true }
+    ]
+  },
+  {
+    id: 25,
+    question: "'सघोष' शब्द का शाब्दिक अर्थ (स + घोष) क्या है?",
+    options: [
+      { text: "कम्पन सहित", correct: true },
+      { text: "संघर्ष सहित", correct: false },
+      { text: "बिना कम्पन के", correct: false },
+      { text: "अधिक वायु सहित", correct: false }
+    ]
+  },
+  {
+    id: 26,
+    question: "दन्त्योष्ठ्य वर्ण का सहायक संस्कृत सूत्र क्या है?",
+    options: [
+      { text: "यकारस्य दन्त्योष्ठम्", correct: false },
+      { text: "फकारस्य दन्त्योष्ठम्", correct: false },
+      { text: "वकारस्य दन्त्योष्ठम्", correct: true },
+      { text: "बकारस्य दन्त्योष्ठम्", correct: false }
+    ]
+  },
+  {
+    id: 27,
+    question: "मुख के जिस भाग से वायु टकराकर ध्वनि उत्पन्न करती है, वह उस वर्ण का क्या कहलाता है?",
+    options: [
+      { text: "प्राणत्व आधार", correct: false },
+      { text: "उच्चारण स्थान", correct: true },
+      { text: "उच्चारण प्रयत्न", correct: false },
+      { text: "ध्वनि यंत्र", correct: false }
+    ]
+  },
+  {
+    id: 28,
+    question: "महाप्राण वर्णों में कौन-से चार ऊष्म व्यंजन शामिल होते हैं?",
+    options: [
+      { text: "श, ष, स, ह", correct: true },
+      { text: "न, ल, र, स", correct: false },
+      { text: "श, ष, स, क्ष", correct: false },
+      { text: "य, र, ल, व", correct: false }
+    ]
+  },
+  {
+    id: 29,
+    question: "दोनों होठों के स्पर्श से उच्चारित ध्वनियाँ किस उच्चारण स्थान के अंतर्गत आती हैं?",
+    options: [
+      { text: "दन्त्य", correct: false },
+      { text: "वर्त्स्य", correct: false },
+      { text: "दन्त्योष्ठ्य", correct: false },
+      { text: "ओष्ठ्य", correct: true }
+    ]
+  },
+  {
+    id: 30,
+    question: "अघोष वर्णों के अंतर्गत प्रत्येक वर्ग के कौन-से वर्ण आते हैं?",
+    options: [
+      { text: "चौथा (4) व पाँचवाँ (5) वर्ण", correct: false },
+      { text: "पहला (1) व तीसरा (3) वर्ण", correct: false },
+      { text: "पहला (1) व दूसरा (2) वर्ण", correct: true },
+      { text: "दूसरा (2) व चौथा (4) वर्ण", correct: false }
+    ]
+  },
+  {
+    id: 31,
+    question: "अल्पप्राण वर्णों में कौन-सा उत्क्षिप्त व्यंजन शामिल होता है?",
+    options: [
+      { text: "ढ", correct: false },
+      { text: "ड़", correct: true },
+      { text: "ढ़", correct: false },
+      { text: "ड", correct: false }
+    ]
+  },
+  {
+    id: 32,
+    question: "कण्ठ्य वर्णों का सहायक संस्कृत सूत्र क्या है?",
+    options: [
+      { text: "अकूहअनुस्वाराणां कण्ठः", correct: false },
+      { text: "इकुहविसर्जनीयानां कण्ठः", correct: false },
+      { text: "अकुयविसर्जनीयानां कण्ठः", correct: false },
+      { text: "अकूहविसर्जनीयानां कण्ठः", correct: true }
+    ]
+  },
+  {
+    id: 33,
+    question: "उच्चारण के समय मुख से बाहर निकलने वाली श्वास वायु की मात्रा के आधार पर वर्गीकरण को क्या कहा जाता है?",
+    options: [
+      { text: "प्राणत्व के आधार पर वर्गीकरण", correct: true },
+      { text: "ध्वनि प्रवाह के आधार पर वर्गीकरण", correct: false },
+      { text: "घोषत्व के आधार पर वर्गीकरण", correct: false },
+      { text: "नादत्व के आधार पर वर्गीकरण", correct: false }
+    ]
+  },
+  {
+    id: 34,
+    question: "सघोष वर्णों में कुल कितने स्वर शामिल होते हैं?",
+    options: [
+      { text: "सभी 13 स्वर", correct: false },
+      { text: "केवल 7 दीर्घ स्वर", correct: false },
+      { text: "सभी 11 स्वर", correct: true },
+      { text: "केवल 4 ह्रस्व स्वर", correct: false }
+    ]
+  },
+  {
+    id: 35,
+    question: "तालव्य वर्णों का सहायक संस्कृत सूत्र क्या है?",
+    options: [
+      { text: "उचुयशानां तालु", correct: false },
+      { text: "इचुयशानां तालु", correct: true },
+      { text: "इचुरषाणां तालु", correct: false },
+      { text: "इचुलसानां तालु", correct: false }
+    ]
+  },
+  {
+    id: 36,
+    question: "अल्पप्राण वर्णों के उच्चारण में मुख से कितनी वायु निकलती है?",
+    options: [
+      { text: "कम वायु", correct: true },
+      { text: "सामान्य वायु", correct: false },
+      { text: "अधिक वायु", correct: false },
+      { text: "शून्य वायु", correct: false }
+    ]
+  },
+  {
+    id: 37,
+    question: "अलिजिह्वीय ध्वनियाँ किन भाषाओं से हिंदी में आई हैं?",
+    options: [
+      { text: "पालि-अपभ्रंश", correct: false },
+      { text: "तुर्की-पुर्तगाली", correct: false },
+      { text: "संस्कृत-प्राकृत", correct: false },
+      { text: "अरबी-फ़ारसी", correct: true }
+    ]
+  },
+  {
+    id: 38,
+    question: "घोषत्व के आधार पर वर्ण कितने प्रकार के होते हैं?",
+    options: [
+      { text: "5 प्रकार के", correct: false },
+      { text: "3 प्रकार के", correct: false },
+      { text: "2 प्रकार के", correct: true },
+      { text: "4 प्रकार के", correct: false }
+    ]
+  },
+  {
+    id: 39,
+    question: "महाप्राण वर्णों के अंतर्गत प्रत्येक वर्ग के किन स्थानों के वर्ण आते हैं?",
+    options: [
+      { text: "तीसरा (3) व पाँचवाँ (5) वर्ण (अंतिम स्थान)", correct: false },
+      { text: "दूसरा (2) व चौथा (4) वर्ण (सम स्थान)", correct: true },
+      { text: "पहला (1) व दूसरा (2) वर्ण (प्रारंभिक स्थान)", correct: false },
+      { text: "पहला (1) व तीसरा (3) वर्ण (विषम स्थान)", correct: false }
+    ]
+  },
+  {
+    id: 40,
+    question: "ऊपरी दाँतों की जड़ पर जीभ के स्पर्श से उच्चारित ध्वनियाँ किस उच्चारण स्थान की श्रेणी में आती हैं?",
+    options: [
+      { text: "वर्त्स्य", correct: true },
+      { text: "मूर्धन्य", correct: false },
+      { text: "दन्त्योष्ठ्य", correct: false },
+      { text: "दन्त्य", correct: false }
+    ]
+  },
+  {
+    id: 41,
+    question: "'अघोष' शब्द का शाब्दिक अर्थ (अ + घोष) क्या है?",
+    options: [
+      { text: "कम वायु के साथ", correct: false },
+      { text: "बिना स्पर्श के", correct: false },
+      { text: "बिना कम्पन के", correct: true },
+      { text: "कम्पन सहित", correct: false }
+    ]
+  },
+  {
+    id: 42,
+    question: "सघोष वर्णों में कौन-से दो उत्क्षिप्त व्यंजन शामिल होते हैं?",
+    options: [
+      { text: "ज़, फ़", correct: false },
+      { text: "ड, ढ", correct: false },
+      { text: "ट, ठ", correct: false },
+      { text: "ड़, ढ़", correct: true }
+    ]
+  },
+  {
+    id: 43,
+    question: "जीभ द्वारा ऊपरी दाँतों का स्पर्श करने से उच्चारित ध्वनियाँ किस उच्चारण स्थान के अंतर्गत आती हैं?",
+    options: [
+      { text: "मूर्धन्य", correct: false },
+      { text: "दन्त्य", correct: true },
+      { text: "वर्त्स्य", correct: false },
+      { text: "दन्त्योष्ठ्य", correct: false }
+    ]
+  },
+  {
+    id: 44,
+    question: "महाप्राण वर्णों के उच्चारण में किस प्रकार की ध्वनि सुनाई देती है?",
+    options: [
+      { text: "'वकार' (व जैसी) ध्वनि", correct: false },
+      { text: "'मकार' (म जैसी) ध्वनि", correct: false },
+      { text: "'हकार' (ह जैसी) ध्वनि", correct: true },
+      { text: "'सकार' (स जैसी) ध्वनि", correct: false }
+    ]
+  },
+  {
+    id: 45,
+    question: "प्राणत्व के संदर्भ में 'प्राण' का अर्थ क्या है?",
+    options: [
+      { text: "वायु", correct: true },
+      { text: "घर्षण", correct: false },
+      { text: "कम्पन", correct: false },
+      { text: "ध्वनि", correct: false }
+    ]
+  },
+  {
+    id: 46,
+    question: "गले से उच्चारित ध्वनियों को किस उच्चारण स्थान की श्रेणी में रखा जाता है?",
+    options: [
+      { text: "स्वरयंत्रमुखी", correct: false },
+      { text: "मूर्धन्य", correct: false },
+      { text: "अलिजिह्वीय", correct: false },
+      { text: "कण्ठ्य", correct: true }
+    ]
+  },
+  {
+    id: 47,
+    question: "'सघोष' वर्ण का अन्य नाम क्या है?",
+    options: [
+      { text: "नाद वर्ण", correct: false },
+      { text: "घोष वर्ण", correct: true },
+      { text: "अघोष वर्ण", correct: false },
+      { text: "प्राण वर्ण", correct: false }
+    ]
+  },
+  {
+    id: 48,
+    question: "महाप्राण वर्णों के उच्चारण में मुख से कितनी वायु निकलती है?",
+    options: [
+      { text: "सामान्य वायु", correct: false },
+      { text: "निरंतर वायु", correct: false },
+      { text: "अधिक वायु", correct: true },
+      { text: "कम वायु", correct: false }
+    ]
+  },
+  {
+    id: 49,
+    question: "प्राणत्व के आधार पर वर्ण कितने प्रकार के होते हैं?",
+    options: [
+      { text: "2 प्रकार के", correct: true },
+      { text: "5 प्रकार के", correct: false },
+      { text: "4 प्रकार के", correct: false },
+      { text: "3 प्रकार के", correct: false }
+    ]
+  },
+  {
+    id: 50,
+    question: "सघोष वर्णों के अंतर्गत प्रत्येक वर्ग के कौन-से वर्ण आते हैं?",
+    options: [
+      { text: "दूसरा (2), चौथा (4) व पाँचवाँ (5) वर्ण", correct: false },
+      { text: "पहला (1), तीसरा (3) व पाँचवाँ (5) वर्ण", correct: false },
+      { text: "पहला (1), दूसरा (2) व तीसरा (3) वर्ण", correct: false },
+      { text: "तीसरा (3), चौथा (4) व पाँचवाँ (5) वर्ण", correct: true }
+    ]
+  },
+  {
+    id: 51,
+    question: "अल्पप्राण वर्णों में कौन-से चार अन्तःस्थ व्यंजन शामिल होते हैं?",
+    options: [
+      { text: "न, ल, र, स", correct: false },
+      { text: "य, र, ल, ह", correct: false },
+      { text: "य, र, ल, व", correct: true },
+      { text: "श, ष, स, ह", correct: false }
+    ]
+  },
+  {
+    id: 52,
+    question: "शब्द 'फ़न' का अर्थ क्या होता है?",
+    options: [
+      { text: "शासन", correct: false },
+      { text: "रहस्य", correct: false },
+      { text: "कला", correct: true },
+      { text: "फण", correct: false }
+    ]
+  },
+  {
+    id: 53,
+    question: "व्यंजन 'न' किन दो उच्चारण स्थानों के अंतर्गत आता है?",
+    options: [
+      { text: "वर्त्स्य एवं दन्त्य", correct: true },
+      { text: "कण्ठ्य एवं वर्त्स्य", correct: false },
+      { text: "मूर्धन्य एवं दन्त्य", correct: false },
+      { text: "तालव्य एवं वर्त्स्य", correct: false }
+    ]
+  },
+  {
+    id: 54,
+    question: "'क वर्ग' का उच्चारण स्थान क्या है?",
+    options: [
+      { text: "स्वरयंत्रमुखी", correct: false },
+      { text: "तालव्य", correct: false },
+      { text: "अलिजिह्वीय", correct: false },
+      { text: "कण्ठ्य", correct: true }
+    ]
+  },
+  {
+    id: 55,
+    question: "व्यंजन 'ष' का उच्चारण स्थान क्या है?",
+    options: [
+      { text: "दन्त्य", correct: false },
+      { text: "मूर्धन्य", correct: true },
+      { text: "वर्त्स्य", correct: false },
+      { text: "तालव्य", correct: false }
+    ]
+  },
+  {
+    id: 56,
+    question: "'च वर्ग' के सघोष वर्ण कौन-से हैं?",
+    options: [
+      { text: "ज, झ, ञ", correct: true },
+      { text: "च, छ, ज", correct: false },
+      { text: "च, ज, ञ", correct: false },
+      { text: "छ, झ, ञ", correct: false }
+    ]
+  },
+  {
+    id: 57,
+    question: "किस उच्चारण स्थान को 'दन्तमूल' या 'मसूड़े' भी कहा जाता है?",
+    options: [
+      { text: "मूर्धन्य", correct: false },
+      { text: "दन्त्योष्ठ्य", correct: false },
+      { text: "वर्त्स्य", correct: true },
+      { text: "दन्त्य", correct: false }
+    ]
+  },
+  {
+    id: 58,
+    question: "स्वर 'उ' और 'ऊ' का उच्चारण स्थान क्या है?",
+    options: [
+      { text: "कण्ठ्य", correct: false },
+      { text: "ओष्ठ्य", correct: true },
+      { text: "तालव्य", correct: false },
+      { text: "दन्त्योष्ठ्य", correct: false }
+    ]
+  },
+  {
+    id: 59,
+    question: "'त वर्ग' के अघोष वर्ण कौन-से हैं?",
+    options: [
+      { text: "त, थ", correct: true },
+      { text: "द, ध", correct: false },
+      { text: "थ, ध", correct: false },
+      { text: "त, द", correct: false }
+    ]
+  },
+  {
+    id: 60,
+    question: "अध्ययन सामग्री में नुक्ता युक्त ध्वनियों के प्रयोग के कौन-से चार उदाहरण शब्द दिए गए हैं?",
+    options: [
+      { text: "काग़ज़, फल, फ़ौलाद, राज़", correct: false },
+      { text: "काग़ज़, कफ़न, राज, आज़ाद", correct: false },
+      { text: "काजल, कफ़न, फ़ौलाद, आज़ाद", correct: false },
+      { text: "काग़ज़, कफ़न, फ़ौलाद, आज़ाद", correct: true }
+    ]
+  },
+  {
+    id: 61,
+    question: "'ट वर्ग' के स्पर्श महाप्राण वर्ण कौन-से हैं?",
+    options: [
+      { text: "ट, ड", correct: false },
+      { text: "ठ, ढ", correct: true },
+      { text: "ट, ठ", correct: false },
+      { text: "ड, ढ", correct: false }
+    ]
+  },
+  {
+    id: 62,
+    question: "व्यंजन 'र' किन दो उच्चारण स्थानों के अंतर्गत आता है?",
+    options: [
+      { text: "तालव्य एवं वर्त्स्य", correct: false },
+      { text: "वर्त्स्य एवं दन्त्य", correct: false },
+      { text: "मूर्धन्य एवं वर्त्स्य", correct: true },
+      { text: "मूर्धन्य एवं तालव्य", correct: false }
+    ]
+  },
+  {
+    id: 63,
+    question: "'प वर्ग' के सघोष वर्ण कौन-से हैं?",
+    options: [
+      { text: "प, फ, ब", correct: false },
+      { text: "फ, भ, म", correct: false },
+      { text: "प, ब, म", correct: false },
+      { text: "ब, भ, म", correct: true }
+    ]
+  },
+  {
+    id: 64,
+    question: "व्यंजन 'ह' का उच्चारण स्थान क्या है?",
+    options: [
+      { text: "स्वरयंत्रमुखी", correct: true },
+      { text: "तालव्य", correct: false },
+      { text: "कण्ठ्य", correct: false },
+      { text: "अलिजिह्वीय", correct: false }
+    ]
+  },
+  {
+    id: 65,
+    question: "शब्द 'राज' का अर्थ क्या होता है?",
+    options: [
+      { text: "कला", correct: false },
+      { text: "शासन", correct: true },
+      { text: "रहस्य", correct: false },
+      { text: "भेद", correct: false }
+    ]
+  },
+  {
+    id: 66,
+    question: "'च वर्ग' के महाप्राण वर्ण कौन-से हैं?",
+    options: [
+      { text: "ज, झ", correct: false },
+      { text: "च, ज", correct: false },
+      { text: "छ, झ", correct: true },
+      { text: "च, छ", correct: false }
+    ]
+  },
+  {
+    id: 67,
+    question: "नुक्ता युक्त ध्वनियों का प्रयोग किन भाषाओं के मूल शब्दों में नहीं होता है?",
+    options: [
+      { text: "हिंदी या संस्कृत के मूल शब्दों में", correct: true },
+      { text: "सभी आधुनिक भाषाओं के मूल शब्दों में", correct: false },
+      { text: "अरबी या फ़ारसी के मूल शब्दों में", correct: false },
+      { text: "उर्दू या फ़ारसी के मूल शब्दों में", correct: false }
+    ]
+  },
+  {
+    id: 68,
+    question: "'क वर्ग' के अल्पप्राण वर्ण कौन-से हैं?",
+    options: [
+      { text: "क, ख, ग", correct: false },
+      { text: "ग, घ, ङ", correct: false },
+      { text: "ख, घ, ङ", correct: false },
+      { text: "क, ग, ङ", correct: true }
+    ]
+  },
+  {
+    id: 69,
+    question: "व्यंजन 'व' का उच्चारण स्थान क्या है?",
+    options: [
+      { text: "वर्त्स्य", correct: false },
+      { text: "ओष्ठ्य", correct: false },
+      { text: "दन्त्योष्ठ्य", correct: true },
+      { text: "दन्त्य", correct: false }
+    ]
+  },
+  {
+    id: 70,
+    question: "व्यंजन 'ल' किन दो उच्चारण स्थानों के अंतर्गत आता है?",
+    options: [
+      { text: "तालव्य एवं दन्त्य", correct: false },
+      { text: "वर्त्स्य एवं दन्त्य", correct: true },
+      { text: "दन्त्य एवं ओष्ठ्य", correct: false },
+      { text: "मूर्धन्य एवं वर्त्स्य", correct: false }
+    ]
+  },
+  {
+    id: 71,
+    question: "'ट वर्ग' का उच्चारण स्थान क्या है?",
+    options: [
+      { text: "वर्त्स्य", correct: false },
+      { text: "दन्त्य", correct: false },
+      { text: "तालव्य", correct: false },
+      { text: "मूर्धन्य", correct: true }
+    ]
+  },
+  {
+    id: 72,
+    question: "'प वर्ग' का उच्चारण स्थान क्या है?",
+    options: [
+      { text: "ओष्ठ्य", correct: true },
+      { text: "दन्त्य", correct: false },
+      { text: "कण्ठ्य", correct: false },
+      { text: "दन्त्योष्ठ्य", correct: false }
+    ]
+  },
+  {
+    id: 73,
+    question: "'त वर्ग' के महाप्राण वर्ण कौन-से हैं?",
+    options: [
+      { text: "द, ध", correct: false },
+      { text: "त, द", correct: false },
+      { text: "थ, ध", correct: true },
+      { text: "त, थ", correct: false }
+    ]
+  },
+  {
+    id: 74,
+    question: "स्वर 'इ' और 'ई' का उच्चारण स्थान क्या है?",
+    options: [
+      { text: "कण्ठ्य", correct: false },
+      { text: "ओष्ठ्य", correct: false },
+      { text: "मूर्धन्य", correct: false },
+      { text: "तालव्य", correct: true }
+    ]
+  },
+  {
+    id: 75,
+    question: "व्यंजन 'फ़' किन दो उच्चारण स्थानों के अंतर्गत आता है?",
+    options: [
+      { text: "अलिजिह्वीय एवं दन्त्योष्ठ्य", correct: true },
+      { text: "दन्त्य एवं दन्त्योष्ठ्य", correct: false },
+      { text: "अलिजिह्वीय एवं ओष्ठ्य", correct: false },
+      { text: "अलिजिह्वीय एवं वर्त्स्य", correct: false }
+    ]
+  },
+  {
+    id: 76,
+    question: "'क वर्ग' के अघोष वर्ण कौन-से हैं?",
+    options: [
+      { text: "ग, घ", correct: false },
+      { text: "क, ख", correct: true },
+      { text: "क, ग", correct: false },
+      { text: "ख, घ", correct: false }
+    ]
+  },
+  {
+    id: 77,
+    question: "शब्द 'राज़' का अर्थ क्या होता है?",
+    options: [
+      { text: "अधिकार", correct: false },
+      { text: "नियम", correct: false },
+      { text: "शासन", correct: false },
+      { text: "रहस्य", correct: true }
+    ]
+  },
+  {
+    id: 78,
+    question: "'ट वर्ग' के स्पर्श सघोष वर्ण कौन-से हैं?",
+    options: [
+      { text: "ट, ठ, ड", correct: false },
+      { text: "ट, ड, ण", correct: false },
+      { text: "ड, ढ, ण", correct: true },
+      { text: "ठ, ढ, ण", correct: false }
+    ]
+  },
+  {
+    id: 79,
+    question: "'तालव्य' उच्चारण स्थान का अन्य नाम क्या है?",
+    options: [
+      { text: "कठोर तालव्य", correct: true },
+      { text: "दन्तमूल तालव्य", correct: false },
+      { text: "कोमल तालव्य", correct: false },
+      { text: "मध्य तालव्य", correct: false }
+    ]
+  },
+  {
+    id: 80,
+    question: "'प वर्ग' के अल्पप्राण वर्ण कौन-से हैं?",
+    options: [
+      { text: "प, फ, ब", correct: false },
+      { text: "प, ब, म", correct: true },
+      { text: "ब, भ, म", correct: false },
+      { text: "फ, भ, म", correct: false }
+    ]
+  },
+  {
+    id: 81,
+    question: "'त वर्ग' का उच्चारण स्थान क्या है?",
+    options: [
+      { text: "मूर्धन्य", correct: false },
+      { text: "दन्त्योष्ठ्य", correct: false },
+      { text: "वर्त्स्य", correct: false },
+      { text: "दन्त्य", correct: true }
+    ]
+  },
+  {
+    id: 82,
+    question: "अध्ययन सामग्री में बिना नुक्ता वाले मूल शब्दों के कौन-से तीन उदाहरण दिए गए हैं?",
+    options: [
+      { text: "काजल, कफ़न, राज", correct: false },
+      { text: "काजल, फल, राज", correct: true },
+      { text: "काग़ज़, फल, राज", correct: false },
+      { text: "काजल, फन, राज़", correct: false }
+    ]
+  },
+  {
+    id: 83,
+    question: "'च वर्ग' के अघोष वर्ण कौन-से हैं?",
+    options: [
+      { text: "च, छ", correct: true },
+      { text: "च, ज", correct: false },
+      { text: "ज, झ", correct: false },
+      { text: "छ, झ", correct: false }
+    ]
+  },
+  {
+    id: 84,
+    question: "व्यंजन 'ज़' किन दो उच्चारण स्थानों के अंतर्गत आता है?",
+    options: [
+      { text: "तालव्य एवं वर्त्स्य", correct: false },
+      { text: "अलिजिह्वीय एवं दन्त्य", correct: false },
+      { text: "अलिजिह्वीय एवं वर्त्स्य", correct: true },
+      { text: "अलिजिह्वीय एवं दन्त्योष्ठ्य", correct: false }
+    ]
+  },
+  {
+    id: 85,
+    question: "स्वर 'ऋ' का उच्चारण स्थान क्या है?",
+    options: [
+      { text: "दन्त्य", correct: false },
+      { text: "मूर्धन्य", correct: true },
+      { text: "कण्ठ्य", correct: false },
+      { text: "तालव्य", correct: false }
+    ]
+  },
+  {
+    id: 86,
+    question: "'प वर्ग' के महाप्राण वर्ण कौन-से हैं?",
+    options: [
+      { text: "ब, भ", correct: false },
+      { text: "प, ब", correct: false },
+      { text: "प, फ", correct: false },
+      { text: "फ, भ", correct: true }
+    ]
+  },
+  {
+    id: 87,
+    question: "शब्दों में नुक्ता लगाने से उन पर क्या प्रभाव पड़ता है?",
+    options: [
+      { text: "शब्दों का वचन बदल जाता है", correct: false },
+      { text: "शब्दों का प्राणत्व बदल जाता है", correct: false },
+      { text: "शब्दों का अर्थ बदल जाता है", correct: true },
+      { text: "शब्दों का लिंग बदल जाता है", correct: false }
+    ]
+  },
+  {
+    id: 88,
+    question: "'क वर्ग' के महाप्राण वर्ण कौन-से हैं?",
+    options: [
+      { text: "ख, घ", correct: true },
+      { text: "क, ग", correct: false },
+      { text: "क, ख", correct: false },
+      { text: "ग, घ", correct: false }
+    ]
+  },
+  {
+    id: 89,
+    question: "व्यंजन 'श' का उच्चारण स्थान क्या है?",
+    options: [
+      { text: "वर्त्स्य", correct: false },
+      { text: "मूर्धन्य", correct: false },
+      { text: "दन्त्य", correct: false },
+      { text: "तालव्य", correct: true }
+    ]
+  },
+  {
+    id: 90,
+    question: "'ट वर्ग' के अघोष वर्ण कौन-से हैं?",
+    options: [
+      { text: "ड, ढ", correct: false },
+      { text: "ट, ड", correct: false },
+      { text: "ट, ठ", correct: true },
+      { text: "ठ, ढ", correct: false }
+    ]
+  },
+  {
+    id: 91,
+    question: "'त वर्ग' के सघोष वर्ण कौन-से हैं?",
+    options: [
+      { text: "त, थ, द", correct: false },
+      { text: "द, ध, न", correct: true },
+      { text: "त, द, न", correct: false },
+      { text: "थ, ध, न", correct: false }
+    ]
+  },
+  {
+    id: 92,
+    question: "'च वर्ग' का उच्चारण स्थान क्या है?",
+    options: [
+      { text: "तालव्य", correct: true },
+      { text: "दन्त्य", correct: false },
+      { text: "मूर्धन्य", correct: false },
+      { text: "कण्ठ्य", correct: false }
+    ]
+  },
+  {
+    id: 93,
+    question: "'त वर्ग' के अल्पप्राण वर्ण कौन-से हैं?",
+    options: [
+      { text: "त, थ, द", correct: false },
+      { text: "द, ध, न", correct: false },
+      { text: "त, थ, न", correct: false },
+      { text: "त, द, न", correct: true }
+    ]
+  },
+  {
+    id: 94,
+    question: "शब्द 'फन' का अर्थ क्या होता है?",
+    options: [
+      { text: "हुनर का नाम", correct: false },
+      { text: "साँप का विष", correct: false },
+      { text: "साँप का फन", correct: true },
+      { text: "कला का रूप", correct: false }
+    ]
+  },
+  {
+    id: 95,
+    question: "'क वर्ग' के सघोष वर्ण कौन-से हैं?",
+    options: [
+      { text: "क, ख, ग", correct: false },
+      { text: "ग, घ, ङ", correct: true },
+      { text: "क, ग, ङ", correct: false },
+      { text: "ख, घ, ङ", correct: false }
+    ]
+  },
+  {
+    id: 96,
+    question: "किस उच्चारण स्थान की ध्वनियों को 'आगत' या 'ग्रहीत' भी कहा जाता है?",
+    options: [
+      { text: "वर्त्स्य", correct: false },
+      { text: "कण्ठ्य", correct: false },
+      { text: "स्वरयंत्रमुखी", correct: false },
+      { text: "अलिजिह्वीय", correct: true }
+    ]
+  },
+  {
+    id: 97,
+    question: "'प वर्ग' के अघोष वर्ण कौन-से हैं?",
+    options: [
+      { text: "प, फ", correct: true },
+      { text: "प, ब", correct: false },
+      { text: "फ, भ", correct: false },
+      { text: "ब, भ", correct: false }
+    ]
+  },
+  {
+    id: 98,
+    question: "व्यंजन 'य' का उच्चारण स्थान क्या है?",
+    options: [
+      { text: "दन्त्य", correct: false },
+      { text: "मूर्धन्य", correct: false },
+      { text: "तालव्य", correct: true },
+      { text: "वर्त्स्य", correct: false }
+    ]
+  },
+  {
+    id: 99,
+    question: "'ट वर्ग' के स्पर्श अल्पप्राण वर्ण कौन-से हैं?",
+    options: [
+      { text: "ट, ठ, ड", correct: false },
+      { text: "ट, ड, ण", correct: true },
+      { text: "ड, ढ, ण", correct: false },
+      { text: "ठ, ढ, ण", correct: false }
+    ]
+  },
+  {
+    id: 100,
+    question: "व्यंजन 'स' किन दो उच्चारण स्थानों के अंतर्गत आता है?",
+    options: [
+      { text: "वर्त्स्य एवं दन्त्य", correct: true },
+      { text: "दन्त्य एवं दन्त्योष्ठ्य", correct: false },
+      { text: "मूर्धन्य एवं वर्त्स्य", correct: false },
+      { text: "तालव्य एवं दन्त्य", correct: false }
+    ]
+  },
+  {
+    id: 101,
+    question: "'च वर्ग' के अल्पप्राण वर्ण कौन-से हैं?",
+    options: [
+      { text: "छ, झ, ञ", correct: false },
+      { text: "ज, झ, ञ", correct: false },
+      { text: "च, ज, ञ", correct: true },
+      { text: "च, छ, ज", correct: false }
+    ]
+  }
+];
+
+        const quizData = originalDataRaw.map(q => ({
+            ...q,
+            questionAudio: `Question_${q.id}.mp3`,
+            optionsAudio: `Question_${q.id}_options.mp3`
+        }));
+
+        let state = {
+            originalData: JSON.parse(JSON.stringify(quizData)), questions: JSON.parse(JSON.stringify(quizData)),
+            currentIndex: 0, answers: {}, startTime: 0, timerInterval: null, totalSeconds: 0, currentQuestionStartTime: 0,
+            isPlaying: false, audioSpeed: 1.0, autoRead: false, readOptions: false,
+            isDarkMode: false, shuffleQuestions: false, shuffleOptions: false,
+            globalShowOptions: true,
+            questionOptionOverrides: {}
+        };
+
+        const elements = {
+            appWrapper: document.getElementById('app-wrapper'), resumeModal: document.getElementById('resume-modal'),
+            resumeYesBtn: document.getElementById('resume-yes-btn'), resumeNoBtn: document.getElementById('resume-no-btn'),
+            themeToggle: document.getElementById('theme-toggle'), progressText: document.getElementById('progress-text'),
+            elapsedTimer: document.getElementById('elapsed-timer'), scoreText: document.getElementById('score-text'),
+            progressBar: document.getElementById('animated-progress-bar'), questionBadge: document.getElementById('question-number-badge'),
+            questionText: document.getElementById('question-text'), optionsGrid: document.getElementById('options-grid'),
+            toggleCurrentOptionsBtn: document.getElementById('toggle-current-options-btn'),
+            toggleAllOptionsBtn: document.getElementById('toggle-all-options-btn'),
+            optionsHiddenNotice: document.getElementById('options-hidden-notice'),
+            showAnswerBtn: document.getElementById('show-answer-btn'),
+            answerDisplayBox: document.getElementById('answer-display-box'),
+            earphoneStatusText: document.getElementById('earphone-status-text'),
+            earphoneLockBtn: document.getElementById('earphone-lock-btn'),
+            masterPlayBtn: document.getElementById('master-play-btn'),
+            autoReadSwitch: document.getElementById('auto-read-switch'), readOptionsSwitch: document.getElementById('read-options-switch'), 
+            speedSlider: document.getElementById('speed-slider'), speedVal: document.getElementById('speed-val'),
+            prevBtn: document.getElementById('prev-btn'), nextBtn: document.getElementById('next-btn'), navPanelToggle: document.getElementById('nav-panel-toggle'), closePanelBtn: document.getElementById('close-panel-btn'), navPanel: document.getElementById('navigation-panel'), questionGrid: document.getElementById('question-grid'),
+            resultSection: document.getElementById('result-section'), quizSection: document.getElementById('quiz-section'), performanceBanner: document.getElementById('performance-banner'),
+            resTotal: document.getElementById('res-total'), resCorrect: document.getElementById('res-correct'), resWrong: document.getElementById('res-wrong'), restartQuizBtn: document.getElementById('restart-quiz-btn'), srAnnouncer: document.getElementById('sr-announcer')
+        };
+
+        // ============================================================================
+        // GENERATE GENUINE 1-SECOND SILENT WAV BLOB (Forces Android Audio Focus)
+        // ============================================================================
+        function createRealSilentWavUrl(durationSeconds = 2) {
+            const sampleRate = 8000;
+            const numSamples = sampleRate * durationSeconds;
+            const dataSize = numSamples * 2;
+            const buffer = new ArrayBuffer(44 + dataSize);
+            const view = new DataView(buffer);
+
+            const writeStr = (offset, str) => {
+                for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+            };
+
+            writeStr(0, 'RIFF');
+            view.setUint32(4, 36 + dataSize, true);
+            writeStr(8, 'WAVE');
+            writeStr(12, 'fmt ');
+            view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true); // PCM
+            view.setUint16(22, 1, true); // Mono
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, sampleRate * 2, true);
+            view.setUint16(32, 2, true);
+            view.setUint16(34, 16, true);
+            writeStr(36, 'data');
+            view.setUint32(40, dataSize, true);
+
+            const blob = new Blob([buffer], { type: 'audio/wav' });
+            return URL.createObjectURL(blob);
+        }
+
+        // ============================================================================
+        // PITCH-PRESERVING HTML5 AUDIO ENGINE + MEDIA SESSION EARPHONE CONTROLLER
+        // ============================================================================
+        class AudioManager {
+            constructor() {
+                this.audioContext = null;
+                this.activeSources = [];
+                this.synth = window.speechSynthesis;
+                this.sysAudio = new Audio();
+                this.currentSessionId = 0;
+                this.audioCache = {}; 
+                this.monitorInterval = null;
+
+                // 2 सेकंड का असली साइलेंट WAV ऑडियो जो Android को Audio Focus लेने पर मजबूर करता है
+                this.keepAliveAudio = new Audio(createRealSilentWavUrl(2));
+                this.keepAliveAudio.loop = true;
+                this.keepAliveAudio.volume = 0.01;
+                this.mediaSessionInitialized = false;
+
+                this.keepAliveAudio.addEventListener('play', () => this.updateEarphoneUI(true));
+                this.keepAliveAudio.addEventListener('pause', () => {
+                    // यदि सिस्टम ने पॉज़ किया है, तो स्थिति अपडेट करें
+                    if (!this.isInternalPause) {
+                        this.updateEarphoneUI(false);
+                    }
+                });
+            }
+
+            updateEarphoneUI(isActive) {
+                if (!elements.earphoneStatusText || !elements.earphoneLockBtn) return;
+                if (isActive) {
+                    elements.earphoneStatusText.textContent = '🎧 इयरफ़ोन कनेक्टेड (1st = उत्तर | 2nd = अगला)';
+                    elements.earphoneStatusText.classList.add('active');
+                    elements.earphoneLockBtn.textContent = '✅ सक्रिय';
+                    elements.earphoneLockBtn.classList.add('active');
+                } else {
+                    elements.earphoneStatusText.textContent = '⚠️ इयरफ़ोन नियंत्रण निष्क्रिय (कनेक्ट दबाएं)';
+                    elements.earphoneStatusText.classList.remove('active');
+                    elements.earphoneLockBtn.textContent = '🔗 कनेक्ट करें';
+                    elements.earphoneLockBtn.classList.remove('active');
+                }
+            }
+
+            initContext() {
+                if (!this.audioContext) {
+                    window.AudioContext = window.AudioContext || window.webkitAudioContext;
+                    try {
+                        this.audioContext = new AudioContext();
+                    } catch(e) {
+                        console.error("Web Audio Context initialization failed:", e);
+                    }
+                }
+                if (this.audioContext && this.audioContext.state === 'suspended') {
+                    this.audioContext.resume().catch(()=>{});
+                }
+            }
+
+            unlockAudio() {
+                this.initContext();
+                this.setupMediaSession();
+                this.ensureKeepAlive();
+            }
+
+            setupMediaSession() {
+                if (this.mediaSessionInitialized || !('mediaSession' in navigator)) return;
+                this.mediaSessionInitialized = true;
+
+                try {
+                    navigator.mediaSession.setActionHandler('play', () => {
+                        this.ensureKeepAlive();
+                        handleEarphoneMiddleButton();
+                    });
+                    navigator.mediaSession.setActionHandler('pause', () => {
+                        this.ensureKeepAlive();
+                        handleEarphoneMiddleButton();
+                    });
+                    // किसी अन्य डिफ़ॉल्ट एक्शन को ब्लॉक करना
+                    navigator.mediaSession.setActionHandler('stop', () => {
+                        this.ensureKeepAlive();
+                    });
+                } catch (e) {
+                    console.error("MediaSession handler setup failed:", e);
+                }
+            }
+
+            ensureKeepAlive() {
+                this.setupMediaSession();
+                this.isInternalPause = false;
+                const playPromise = this.keepAliveAudio.play();
+                if (playPromise !== undefined) {
+                    playPromise.then(() => {
+                        this.updateEarphoneUI(true);
+                        if ('mediaSession' in navigator) {
+                            navigator.mediaSession.playbackState = 'playing';
+                        }
+                        this.updateMediaSessionMetadata();
+                    }).catch(() => {
+                        this.updateEarphoneUI(false);
+                    });
+                }
+            }
+
+            updateMediaSessionMetadata() {
+                if (!('mediaSession' in navigator)) return;
+                const q = state.questions[state.currentIndex];
+                if (!q) return;
+                const isAnswerVisible = !elements.answerDisplayBox.classList.contains('hidden');
+                try {
+                    navigator.mediaSession.metadata = new MediaMetadata({
+                        title: `प्रश्न ${q.id} / ${state.questions.length}`,
+                        artist: 'भारत पर मुस्लिम आक्रमण',
+                        album: isAnswerVisible ? 'उत्तर दिख रहा है (अगले प्रश्न के लिए दबाएं)' : 'उत्तर देखने के लिए बटन दबाएं'
+                    });
+                } catch (e) {}
+            }
+
+            getCachedAudio(url) {
+                if (!url) return null;
+                if (this.audioCache[url]) {
+                    return this.audioCache[url];
+                }
+                const audio = new Audio(url);
+                audio.preload = "auto";
+                
+                if ('preservesPitch' in audio) {
+                    audio.preservesPitch = true;
+                } else if ('webkitPreservesPitch' in audio) {
+                    audio.webkitPreservesPitch = true;
+                } else if ('mozPreservesPitch' in audio) {
+                    audio.mozPreservesPitch = true;
+                }
+                this.audioCache[url] = audio;
+                return audio;
+            }
+
+            startProgressMonitor(audio, threshold, onTrigger) {
+                if (this.monitorInterval) {
+                    clearInterval(this.monitorInterval);
+                }
+                this.monitorInterval = setInterval(() => {
+                    if (!audio || audio.paused) {
+                        clearInterval(this.monitorInterval);
+                        return;
+                    }
+                    const duration = audio.duration;
+                    const currentTime = audio.currentTime;
+                    
+                    if (duration && currentTime >= duration - threshold) {
+                        clearInterval(this.monitorInterval);
+                        onTrigger();
+                    }
+                }, 25); 
+            }
+
+            primeAudio(audio) {
+                if (!audio || audio._primed) return;
+                const originalVolume = audio.volume;
+                audio.volume = 0;
+                audio.play().then(() => {
+                    audio.pause();
+                    audio.volume = originalVolume;
+                    audio.currentTime = 0;
+                    audio._primed = true; 
+                }).catch(() => {
+                    audio.volume = originalVolume;
+                });
+            }
+
+            preloadNextQuestions() {
+                for (let i = 0; i <= 3; i++) {
+                    const targetIdx = state.currentIndex + i;
+                    if (targetIdx < state.questions.length) {
+                        const q = state.questions[targetIdx];
+                        const qSrc = uploadedAudioBlobs[q.questionAudio];
+                        const oSrc = uploadedAudioBlobs[q.optionsAudio];
+                        if (qSrc) {
+                            const audio = this.getCachedAudio(qSrc);
+                            this.primeAudio(audio);
+                        }
+                        if (oSrc) {
+                            const audio = this.getCachedAudio(oSrc);
+                            this.primeAudio(audio);
+                        }
+                    }
+                }
+            }
+
+            beep(type) {
+                try {
+                    this.initContext();
+                    if(!this.audioContext) return;
+                    if (this.audioContext.state === 'suspended') {
+                        this.audioContext.resume();
+                    }
+                    const osc = this.audioContext.createOscillator();
+                    const gain = this.audioContext.createGain();
+                    osc.connect(gain); gain.connect(this.audioContext.destination);
+                    if(type === 'correct') { osc.type = 'sine'; osc.frequency.value = 880; } 
+                    else { osc.type = 'sawtooth'; osc.frequency.value = 220; }
+                    gain.gain.setValueAtTime(0.1, this.audioContext.currentTime);
+                    osc.start(); osc.stop(this.audioContext.currentTime + 0.2);
+                } catch(e) {}
+            }
+
+            stopAll() {
+                if (this.monitorInterval) {
+                    clearInterval(this.monitorInterval);
+                    this.monitorInterval = null;
+                }
+                this.activeSources.forEach(audio => {
+                    try { 
+                        audio.pause(); 
+                        audio.onended = null; 
+                        audio.onerror = null;
+                    } catch(e) {}
+                });
+                this.activeSources = [];
+                try {
+                    this.sysAudio.pause(); 
+                    this.sysAudio.onended = null;
+                } catch(e) {}
+                if (this.synth) this.synth.cancel();
+                this.ensureKeepAlive();
+            }
+
+            async playSequence(qName, oName, shouldPlayOptions, onComplete) {
+                this.stopAll();
+                const sessionId = ++this.currentSessionId;
+
+                const qSrc = uploadedAudioBlobs[qName];
+                const oSrc = uploadedAudioBlobs[oName];
+                
+                if (!qSrc) {
+                    this.fallbackTTS(qName, () => {
+                        this.ensureKeepAlive();
+                        if (onComplete) onComplete();
+                    });
+                    return;
+                }
+
+                try {
+                    this.initContext();
+
+                    const audio1 = this.getCachedAudio(qSrc);
+                    audio1.playbackRate = state.audioSpeed;
+                    if ('preservesPitch' in audio1) audio1.preservesPitch = true;
+                    this.activeSources.push(audio1);
+
+                    let audio2 = null;
+                    if (shouldPlayOptions && oSrc) {
+                        audio2 = this.getCachedAudio(oSrc);
+                        audio2.playbackRate = state.audioSpeed;
+                        if ('preservesPitch' in audio2) audio2.preservesPitch = true;
+                    }
+
+                    audio1.currentTime = 0;
+
+                    let triggeredEarly = false;
+                    const triggerNext = () => {
+                        if (triggeredEarly) return;
+                        triggeredEarly = true;
+                        
+                        if (this.monitorInterval) {
+                            clearInterval(this.monitorInterval);
+                            this.monitorInterval = null;
+                        }
+                        audio1.onended = null;
+                        
+                        if (audio2) {
+                            this.activeSources.push(audio2);
+                            audio2.currentTime = 0;
+                            
+                            audio2.play().catch(err => {
+                                console.error("Playback error on audio2:", err);
+                                this.ensureKeepAlive();
+                                if (onComplete) onComplete();
+                            });
+                            audio2.onended = () => {
+                                audio2.onended = null;
+                                this.ensureKeepAlive();
+                                if (sessionId === this.currentSessionId) {
+                                    if (onComplete) onComplete();
+                                }
+                            };
+                        } else {
+                            this.ensureKeepAlive();
+                            if (onComplete) onComplete();
+                        }
+                    };
+
+                    audio1.onended = triggerNext;
+
+                    audio1.onerror = () => {
+                        if (this.monitorInterval) {
+                            clearInterval(this.monitorInterval);
+                            this.monitorInterval = null;
+                        }
+                        this.fallbackTTS(qName, () => {
+                            this.ensureKeepAlive();
+                            if (onComplete) onComplete();
+                        });
+                    };
+
+                    if (audio2 && audio2.paused) {
+                        const originalVolume = audio2.volume;
+                        audio2.volume = 0;
+                        audio2.play().then(() => {
+                            audio2.pause();
+                            audio2.volume = originalVolume;
+                            audio2.currentTime = 0;
+                        }).catch(()=>{});
+                    }
+
+                    this.startProgressMonitor(audio1, 0.18, triggerNext);
+
+                    audio1.play().catch(err => {
+                        console.error("Playback error:", err);
+                        if (sessionId === this.currentSessionId) {
+                            this.fallbackTTS(qName, () => {
+                                this.ensureKeepAlive();
+                                if (onComplete) onComplete();
+                            });
+                        }
+                    });
+
+                } catch (err) {
+                    console.error("Audio playback setup failed, fallback to TTS:", err);
+                    if (sessionId === this.currentSessionId) {
+                        this.fallbackTTS(qName, () => {
+                            this.ensureKeepAlive();
+                            if (onComplete) onComplete();
+                        });
+                    }
+                }
+            }
+
+            playSystemSound(fileName, onComplete) {
+                this.stopAll();
+                if (uploadedAudioBlobs[fileName + '.mp3']) {
+                    this.sysAudio.src = uploadedAudioBlobs[fileName + '.mp3'];
+                    this.sysAudio.playbackRate = 1.0; 
+                    this.sysAudio.onended = () => {
+                        this.ensureKeepAlive();
+                        if (onComplete) onComplete();
+                    };
+                    this.sysAudio.play().catch(()=>{ 
+                        this.ensureKeepAlive();
+                        if(onComplete) onComplete(); 
+                    });
+                } else {
+                    this.beep(fileName === 'Sahi_Jawab' ? 'correct' : 'wrong');
+                    this.ensureKeepAlive();
+                    if (onComplete) setTimeout(onComplete, 250);
+                }
+            }
+
+            fallbackTTS(fileName, callback) {
+                const q = state.questions[state.currentIndex];
+                let text = q.question;
+                if (state.readOptions) {
+                    text += ` . ${q.options[0].text}. ${q.options[1].text}. ${q.options[2].text}. ${q.options[3].text}.`;
+                }
+
+                if (!this.synth) { if(callback) callback(); return; }
+                let utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'hi-IN'; utterance.rate = state.audioSpeed;
+                utterance.onend = callback; utterance.onerror = callback;
+                this.synth.speak(utterance);
+            }
+        }
+
+        const audioManager = new AudioManager();
+
+        // ============================================================================
+        // EARPHONE MIDDLE BUTTON LOGIC (1st Press: Show Answer -> Next Press: Next Q)
+        // ============================================================================
+        let lastEarphonePressTime = 0;
+
+        function handleEarphoneMiddleButton() {
+            const now = Date.now();
+            if (now - lastEarphonePressTime < 350) return;
+            lastEarphonePressTime = now;
+
+            if (elements.appWrapper.classList.contains('hidden') || !elements.resultSection.classList.contains('hidden')) {
+                return;
+            }
+
+            const isAnswerHidden = elements.answerDisplayBox.classList.contains('hidden');
+
+            if (isAnswerHidden) {
+                stopSequence();
+                toggleAnswerDisplay();
+            } else {
+                navigateQuestion(1);
+            }
+
+            setTimeout(() => audioManager.ensureKeepAlive(), 50);
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'MediaPlayPause') {
+                e.preventDefault();
+                handleEarphoneMiddleButton();
+            }
+        });
+
+        // स्क्रीन पर किसी भी टच के बाद साइलेंट ऑडियो का फोकस वापस सुनिश्चित करें
+        document.addEventListener('touchstart', () => {
+            if (!elements.appWrapper.classList.contains('hidden')) {
+                audioManager.ensureKeepAlive();
+            }
+        }, { passive: true });
+
+        // ============================================================================
+        // OPTIONS SHOW / HIDE FEATURE LOGIC
+        // ============================================================================
+        function isCurrentOptionsVisible() {
+            const q = state.questions[state.currentIndex];
+            if (!q) return state.globalShowOptions;
+            if (Object.prototype.hasOwnProperty.call(state.questionOptionOverrides, q.id)) {
+                return state.questionOptionOverrides[q.id];
+            }
+            return state.globalShowOptions;
+        }
+
+        function updateOptionsVisibility() {
+            const showCurrent = isCurrentOptionsVisible();
+
+            if (showCurrent) {
+                elements.optionsGrid.classList.remove('hidden');
+                elements.optionsHiddenNotice.classList.add('hidden');
+                elements.toggleCurrentOptionsBtn.classList.add('active');
+                elements.toggleCurrentOptionsBtn.classList.remove('off');
+                elements.toggleCurrentOptionsBtn.textContent = '👁️ यह प्रश्न: Show';
+            } else {
+                elements.optionsGrid.classList.add('hidden');
+                elements.optionsHiddenNotice.classList.remove('hidden');
+                elements.toggleCurrentOptionsBtn.classList.remove('active');
+                elements.toggleCurrentOptionsBtn.classList.add('off');
+                elements.toggleCurrentOptionsBtn.textContent = '🙈 यह प्रश्न: Hide';
+            }
+
+            if (state.globalShowOptions) {
+                elements.toggleAllOptionsBtn.classList.add('active');
+                elements.toggleAllOptionsBtn.classList.remove('off');
+                elements.toggleAllOptionsBtn.textContent = '🌐 सभी प्रश्न: Show';
+            } else {
+                elements.toggleAllOptionsBtn.classList.remove('active');
+                elements.toggleAllOptionsBtn.classList.add('off');
+                elements.toggleAllOptionsBtn.textContent = '🔒 सभी प्रश्न: Hide';
+            }
+        }
+
+        // ============================================================================
+        // SHOW ANSWER FEATURE LOGIC
+        // ============================================================================
+        function resetAnswerDisplay() {
+            elements.answerDisplayBox.classList.add('hidden');
+            elements.answerDisplayBox.innerHTML = '';
+            elements.showAnswerBtn.classList.remove('revealed');
+            elements.showAnswerBtn.textContent = '💡 उत्तर दिखाएं';
+            audioManager.updateMediaSessionMetadata();
+        }
+
+        function toggleAnswerDisplay() {
+            const isHidden = elements.answerDisplayBox.classList.contains('hidden');
+            if (isHidden) {
+                const q = state.questions[state.currentIndex];
+                if (!q || !q.options) return;
+
+                const correctOptions = q.options
+                    .map((opt, idx) => ({ ...opt, idx }))
+                    .filter(opt => opt.correct);
+
+                if (correctOptions.length > 0) {
+                    const formattedAnswers = correctOptions
+                        .map(opt => `(${String.fromCharCode(97 + opt.idx)}) ${opt.text}`)
+                        .join(', ');
+                    elements.answerDisplayBox.innerHTML = `✅ सही उत्तर: <span>${formattedAnswers}</span>`;
+                } else {
+                    elements.answerDisplayBox.textContent = 'सही उत्तर उपलब्ध नहीं है।';
+                }
+
+                elements.answerDisplayBox.classList.remove('hidden');
+                elements.showAnswerBtn.classList.add('revealed');
+                elements.showAnswerBtn.textContent = '🙈 उत्तर छिपाएं';
+                audioManager.updateMediaSessionMetadata();
+            } else {
+                resetAnswerDisplay();
+            }
+        }
+
+        // ============================================================================
+        // PLAYBACK SEQUENCE CONTROLS
+        // ============================================================================
+        function stopSequence() {
+            state.isPlaying = false;
+            audioManager.stopAll();
+        }
+
+        function startSequence() {
+            audioManager.ensureKeepAlive();
+            state.isPlaying = true;
+            const currentQ = state.questions[state.currentIndex];
+            
+            audioManager.playSequence(
+                currentQ.questionAudio,
+                currentQ.optionsAudio,
+                state.readOptions,
+                () => {
+                    state.isPlaying = false;
+                }
+            );
+        }
+
+        // ============================================================================
+        // CORE UI & LOGIC
+        // ============================================================================
+        function bootQuiz() { 
+            audioManager.ensureKeepAlive();
+            renderQuestionGrid(); 
+            renderCurrentQuestion(false); 
+            startMasterTimer(); 
+        }
+
+        function renderCurrentQuestion(triggerAutoRead = true) {
+            stopSequence();
+            resetAnswerDisplay();
+            const q = state.questions[state.currentIndex];
+            state.currentQuestionStartTime = Date.now();
+
+            elements.questionBadge.textContent = `प्रश्न ${q.id}`;
+            elements.questionText.textContent = q.question;
+            elements.optionsGrid.innerHTML = '';
+            const savedAnswer = state.answers[q.id];
+
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button'); btn.className = 'option-btn'; 
+                btn.innerHTML = `<span><strong>(${String.fromCharCode(97 + idx)})</strong> ${opt.text}</span> <span></span>`;
+
+                if (savedAnswer) {
+                    btn.disabled = true;
+                    if (idx === savedAnswer.selectedIdx) { btn.classList.add(opt.correct ? 'correct' : 'wrong'); btn.lastChild.textContent = opt.correct ? '✅' : '❌'; } 
+                    else if (opt.correct) { btn.classList.add('correct'); btn.lastChild.textContent = '✅'; }
+                } else { btn.addEventListener('click', () => handleOptionSelection(idx)); }
+                elements.optionsGrid.appendChild(btn);
+            });
+
+            updateOptionsVisibility();
+            updateGridHighlights(); updateProgressMeter();
+            audioManager.updateMediaSessionMetadata();
+            
+            audioManager.preloadNextQuestions();
+
+            if (state.autoRead && triggerAutoRead) startSequence(); 
+        }
+
+        function handleOptionSelection(selectedIdx) {
+            stopSequence();
+            const q = state.questions[state.currentIndex]; const isCorrect = q.options[selectedIdx].correct;
+            state.answers[q.id] = { selectedIdx: selectedIdx, correct: isCorrect };
+
+            audioManager.playSystemSound(isCorrect ? 'Sahi_Jawab' : 'Galat_Jawab', () => {
+                if (state.autoRead && state.currentIndex < state.questions.length - 1) {
+                    navigateQuestion(1);
+                }
+            });
+
+            saveProgress(); renderCurrentQuestion(false); 
+        }
+
+        function navigateQuestion(offset) {
+            const nextIdx = state.currentIndex + offset;
+            if (nextIdx >= 0 && nextIdx < state.questions.length) { state.currentIndex = nextIdx; saveProgress(); renderCurrentQuestion(true); } 
+            else if (nextIdx >= state.questions.length) { showResults(); }
+        }
+
+        function updateProgressMeter() {
+            const total = state.questions.length; const answered = Object.keys(state.answers).length;
+            elements.progressText.textContent = `${answered}/${total}`;
+            elements.progressBar.style.width = `${((state.currentIndex + 1) / total) * 100}%`;
+            let score = 0; Object.values(state.answers).forEach(ans => { if (ans.correct) score += 10; });
+            elements.scoreText.textContent = score;
+        }
+
+        function renderQuestionGrid() {
+            elements.questionGrid.innerHTML = '';
+            state.questions.forEach((q, idx) => {
+                const btn = document.createElement('button'); btn.className = 'grid-cell unvisited'; btn.textContent = q.id; 
+                btn.addEventListener('click', () => { state.currentIndex = idx; saveProgress(); renderCurrentQuestion(true); elements.navPanel.classList.add('hidden'); });
+                elements.questionGrid.appendChild(btn);
+            });
+        }
+
+        function updateGridHighlights() {
+            const cells = elements.questionGrid.children;
+            state.questions.forEach((q, idx) => {
+                const cell = cells[idx]; if (!cell) return;
+                cell.className = 'grid-cell'; const saved = state.answers[q.id];
+                if (idx === state.currentIndex) cell.classList.add('current');
+                else if (saved) cell.classList.add(saved.correct ? 'correct' : 'wrong'); else cell.classList.add('unvisited');
+            });
+        }
+
+        function startMasterTimer() {
+            if (state.timerInterval) clearInterval(state.timerInterval);
+            state.timerInterval = setInterval(() => { state.totalSeconds++; elements.elapsedTimer.textContent = formatTime(state.totalSeconds); if(state.totalSeconds % 10 === 0) saveProgress(); }, 1000);
+        }
+
+        function formatTime(seconds) {
+            const m = Math.floor(seconds / 60).toString().padStart(2, '0'); const s = (seconds % 60).toString().padStart(2, '0'); return `${m}:${s}`;
+        }
+
+        function showResults() {
+            if (state.timerInterval) clearInterval(state.timerInterval); stopSequence();
+            elements.quizSection.classList.add('hidden'); elements.resultSection.classList.remove('hidden');
+            const total = state.questions.length; let correct = 0; let wrong = 0;
+            state.questions.forEach(q => { const ans = state.answers[q.id]; if (ans) { if (ans.correct) correct++; else wrong++; } });
+            elements.resTotal.textContent = total; elements.resCorrect.textContent = correct; elements.resWrong.textContent = wrong;
+            elements.performanceBanner.textContent = correct > (total/2) ? "बहुत बढ़िया! 🏆" : "और मेहनत करें! 👍";
+        }
+
+        function saveProgress() {
+            localStorage.setItem('quiz_upload_progress', JSON.stringify({
+                currentIndex: state.currentIndex,
+                answers: state.answers,
+                totalSeconds: state.totalSeconds,
+                autoRead: state.autoRead,
+                readOptions: state.readOptions,
+                audioSpeed: state.audioSpeed,
+                isDarkMode: state.isDarkMode,
+                globalShowOptions: state.globalShowOptions,
+                questionOptionOverrides: state.questionOptionOverrides
+            }));
+        }
+        
+        function restoreQuizState() {
+            try {
+                const parsed = JSON.parse(localStorage.getItem('quiz_upload_progress'));
+                Object.assign(state, parsed);
+                if (typeof state.globalShowOptions !== 'boolean') state.globalShowOptions = true;
+                if (!state.questionOptionOverrides || typeof state.questionOptionOverrides !== 'object') state.questionOptionOverrides = {};
+                elements.autoReadSwitch.checked = state.autoRead;
+                elements.readOptionsSwitch.checked = state.readOptions;
+                elements.speedSlider.value = state.audioSpeed;
+                elements.speedVal.textContent = `${state.audioSpeed.toFixed(1)}x`;
+                applyTheme();
+            } catch (e) {}
+        }
+
+        function applyTheme() { if (state.isDarkMode) { document.body.classList.add('dark-theme'); document.body.classList.remove('light-theme'); } else { document.body.classList.remove('dark-theme'); document.body.classList.add('light-theme'); } }
+
+        function initSettings() {
+            if(window.listenersInitialized) return;
+            window.listenersInitialized = true;
+
+            elements.earphoneLockBtn.addEventListener('click', () => {
+                audioManager.unlockAudio();
+            });
+
+            elements.toggleCurrentOptionsBtn.addEventListener('click', () => {
+                const q = state.questions[state.currentIndex];
+                if (!q) return;
+                const currentlyVisible = isCurrentOptionsVisible();
+                state.questionOptionOverrides[q.id] = !currentlyVisible;
+                updateOptionsVisibility();
+                saveProgress();
+            });
+
+            elements.toggleAllOptionsBtn.addEventListener('click', () => {
+                state.globalShowOptions = !state.globalShowOptions;
+                state.questionOptionOverrides = {};
+                updateOptionsVisibility();
+                saveProgress();
+            });
+
+            elements.showAnswerBtn.addEventListener('click', () => {
+                audioManager.ensureKeepAlive();
+                toggleAnswerDisplay();
+            });
+
+            elements.speedSlider.addEventListener('input', (e) => {
+                const val = parseFloat(e.target.value);
+                state.audioSpeed = val;
+                elements.speedVal.textContent = `${val.toFixed(1)}x`;
+                saveProgress();
+            });
+            elements.autoReadSwitch.addEventListener('change', (e) => { state.autoRead = e.target.checked; saveProgress(); });
+            elements.readOptionsSwitch.addEventListener('change', (e) => { state.readOptions = e.target.checked; saveProgress(); });
+            elements.masterPlayBtn.addEventListener('click', () => state.isPlaying ? stopSequence() : startSequence());
+            elements.themeToggle.addEventListener('click', () => { state.isDarkMode = !state.isDarkMode; applyTheme(); saveProgress(); });
+            elements.prevBtn.addEventListener('click', () => navigateQuestion(-1)); elements.nextBtn.addEventListener('click', () => navigateQuestion(1));
+            elements.navPanelToggle.addEventListener('click', () => elements.navPanel.classList.toggle('hidden')); elements.closePanelBtn.addEventListener('click', () => elements.navPanel.classList.add('hidden'));
+            elements.restartQuizBtn.addEventListener('click', () => { localStorage.removeItem('quiz_upload_progress'); location.reload(); });
+            
+            elements.resumeYesBtn.addEventListener('click', () => { restoreQuizState(); elements.resumeModal.classList.add('hidden'); elements.appWrapper.classList.remove('hidden'); audioManager.unlockAudio(); bootQuiz(); });
+            elements.resumeNoBtn.addEventListener('click', () => { localStorage.removeItem('quiz_upload_progress'); elements.resumeModal.classList.add('hidden'); elements.appWrapper.classList.remove('hidden'); audioManager.unlockAudio(); bootQuiz(); });
+        }
+    </script>
+</body>
+</html>
